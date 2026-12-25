@@ -30,7 +30,7 @@ GitHub proxies and caches README images, so the picture can lag behind a deploy.
 
 ## Publishing
 
-The `publish` workflow draws, commits the draw to `master`, builds and deploys to GitHub Pages (source: "GitHub Actions"). It reads the private sprites with the `ASSETS_TOKEN` secret.
+The `publish` workflow draws, commits the draw to `main`, builds and deploys to GitHub Pages (source: "GitHub Actions"). It reads the private sprites with the `ASSETS_TOKEN` secret.
 
 To create the token:
 
