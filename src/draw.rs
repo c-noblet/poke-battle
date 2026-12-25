@@ -31,6 +31,17 @@ pub struct Side {
     pub pokemon: Pokemon,
 }
 
+/// The two-line sentence written on the image.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptionStyle {
+    /// "You are challenged by" / "CLASS NAME!"
+    #[default]
+    Challenged,
+    /// "CLASS NAME" / "would like to battle!"
+    Battle,
+}
+
 /// Everything needed to render the battle of a day.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Draw {
@@ -44,6 +55,9 @@ pub struct Draw {
     pub challenger: Side,
     /// Challenger class and name.
     pub challenger_name: String,
+    /// Wording of the caption. Draws written before this field used `Challenged`.
+    #[serde(default)]
+    pub caption_style: CaptionStyle,
 }
 
 /// Draws the battle for `date`. All randomness comes from `rng`.
@@ -61,6 +75,11 @@ pub fn draw(
     let (title, name, front_spec) = identify(classifier.challenger(front)?, classifier, rng)?;
     let back_spec = classifier.player(back)?;
     let challenger_name = format!("{title} {name}");
+    let caption_style = if rng.random_bool(0.5) {
+        CaptionStyle::Battle
+    } else {
+        CaptionStyle::Challenged
+    };
 
     Ok(Draw {
         date,
@@ -84,6 +103,7 @@ pub fn draw(
             )?,
         },
         challenger_name,
+        caption_style,
     })
 }
 

@@ -6,14 +6,15 @@ use anyhow::{Context, Result, ensure};
 use image::imageops::{self, FilterType};
 use image::{Rgba, RgbaImage};
 
-use crate::draw::Draw;
+use crate::draw::{CaptionStyle, Draw};
 use crate::inventory::dirs;
 
 const SPRITE_SCALE: f32 = 1.3;
 const THUMBNAIL_SCALE: f32 = 0.5;
 const CAPTION_X: i64 = 25;
-const CAPTION_WIDTH: i64 = 390;
 const CAPTION_LINES: usize = 2;
+/// Second line of the `Battle` caption; the other lines come from the name.
+const BATTLE_TAIL: &str = "would like to battle!";
 /// The challenger stands this far right of their Pokemon.
 const CHALLENGER_OFFSET: i64 = 80;
 
@@ -64,11 +65,28 @@ fn layout_of(stadium: &str) -> Layout {
     }
 }
 
-/// The sentence written on the image.
-pub fn caption(challenger_name: &str) -> String {
+/// Double spaces: the bitmap font's space is very narrow.
+fn spaced(text: &str) -> String {
+    text.replace(' ', "  ")
+}
+
+/// The two lines of a caption, before spacing.
+fn raw_lines(style: CaptionStyle, challenger_name: &str) -> [String; 2] {
     let name = challenger_name.to_uppercase();
-    // Double spaces: the bitmap font's space is very narrow.
-    format!("You are challenged by {name}!").replace(' ', "  ")
+    match style {
+        CaptionStyle::Challenged => ["You are challenged by".to_owned(), format!("{name}!")],
+        CaptionStyle::Battle => [name, BATTLE_TAIL.to_owned()],
+    }
+}
+
+/// The sentence written on the image.
+pub fn caption(style: CaptionStyle, challenger_name: &str) -> String {
+    spaced(&raw_lines(style, challenger_name).join(" "))
+}
+
+/// Width left for the caption on an image `image_width` pixels wide.
+pub fn caption_width(image_width: u32) -> i64 {
+    i64::from(image_width) - 2 * CAPTION_X
 }
 
 #[derive(Clone, Copy)]
@@ -146,20 +164,34 @@ impl Font {
             .with_context(|| format!("font has no glyph for {c:?}"))
     }
 
-    fn width(&self, text: &str) -> Result<i64> {
+    /// Advance width of `text` in pixels.
+    pub fn width(&self, text: &str) -> Result<i64> {
         text.chars()
             .try_fold(0, |sum, c| Ok(sum + self.glyph(c)?.advance))
     }
 
+    /// The caption's lines for `width` pixels: one line each when both fit, the
+    /// greedy wrap of the whole sentence otherwise.
+    pub fn caption_lines(
+        &self,
+        style: CaptionStyle,
+        challenger_name: &str,
+        width: i64,
+    ) -> Result<Vec<String>> {
+        let [first, second] = raw_lines(style, challenger_name).map(|l| spaced(&l));
+        if self.width(&first)? <= width && self.width(&second)? <= width {
+            return Ok(vec![first, second]);
+        }
+        self.wrap(&caption(style, challenger_name), width)
+    }
+
     /// Greedy word wrap; fails if the caption would leave the image.
-    pub fn wrap(&self, text: &str) -> Result<Vec<String>> {
+    pub fn wrap(&self, text: &str, width: i64) -> Result<Vec<String>> {
         let mut lines: Vec<String> = Vec::new();
         for word in text.split(' ') {
-            ensure!(self.width(word)? <= CAPTION_WIDTH, "word too wide: {word}");
+            ensure!(self.width(word)? <= width, "word too wide: {word}");
             match lines.last_mut() {
-                Some(line)
-                    if self.width(line)? + self.width(&format!(" {word}"))? <= CAPTION_WIDTH =>
-                {
+                Some(line) if self.width(line)? + self.width(&format!(" {word}"))? <= width => {
                     line.push(' ');
                     line.push_str(word);
                 }
@@ -242,8 +274,9 @@ pub fn render(assets: &Path, draw: &Draw) -> Result<RgbaImage> {
         *pixel = Rgba([r, g, b, u8::MAX]);
     }
     let font = Font::load(&assets.join(dirs::FONT), layout.font)?;
+    let width = caption_width(image.width());
     let mut y = layout.caption_y;
-    for line in font.wrap(&caption(&draw.challenger_name))? {
+    for line in font.caption_lines(draw.caption_style, &draw.challenger_name, width)? {
         font.print(&mut image, CAPTION_X, y, &line)?;
         y += font.line_height;
     }

@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 
 use chrono::{NaiveDate, TimeZone, Utc};
-use poke_battle::draw::{Draw, draw};
+use poke_battle::draw::{CaptionStyle, Draw, draw};
 use poke_battle::inventory::Inventory;
-use poke_battle::render::{Font, caption, render};
+use poke_battle::render::{Font, caption, caption_width, render};
 use poke_battle::roster::{allowed, pokedex};
 use poke_battle::store;
 use poke_battle::trainer::{Classifier, Gender, RosterSpec, Trainer};
@@ -133,9 +133,100 @@ fn messy_filenames_are_understood() {
 #[test]
 fn caption_is_uppercase_and_spaced() {
     assert_eq!(
-        caption("Gym Leader Roark"),
+        caption(CaptionStyle::Challenged, "Gym Leader Roark"),
         "You  are  challenged  by  GYM  LEADER  ROARK!"
     );
+    assert_eq!(
+        caption(CaptionStyle::Battle, "Gym Leader Roark"),
+        "GYM  LEADER  ROARK  would  like  to  battle!"
+    );
+}
+
+#[test]
+fn battle_caption_puts_the_name_first() {
+    let Some(white) = font("pokedex-white") else {
+        return;
+    };
+    assert_eq!(
+        white
+            .caption_lines(CaptionStyle::Battle, "Trainer Ethan", caption_width(526))
+            .unwrap(),
+        ["TRAINER  ETHAN", "would  like  to  battle!"]
+    );
+    assert_eq!(
+        white
+            .caption_lines(CaptionStyle::Battle, "Trainer Ethan", caption_width(438))
+            .unwrap(),
+        ["TRAINER  ETHAN", "would  like  to  battle!"]
+    );
+}
+
+#[test]
+fn both_caption_styles_are_drawn() {
+    let styles: Vec<CaptionStyle> = (0..60)
+        .map(|seed| drawn("Spr_DP_Lass_F.png", "DP_Buck_Back.png", seed).caption_style)
+        .collect();
+    assert!(styles.contains(&CaptionStyle::Challenged));
+    assert!(styles.contains(&CaptionStyle::Battle));
+}
+
+#[test]
+fn draws_without_a_caption_style_keep_the_first() {
+    let frozen = Path::new(env!("CARGO_MANIFEST_DIR")).join("draws/2026-12-25.json");
+    let draw: Draw = serde_json::from_str(&std::fs::read_to_string(frozen).unwrap()).unwrap();
+    assert_eq!(draw.caption_style, CaptionStyle::Challenged);
+}
+
+fn font(name: &str) -> Option<Font> {
+    let dir = assets()?.join("font");
+    Some(Font::load(&dir, name).unwrap())
+}
+
+#[test]
+fn name_line_uses_the_image_width() {
+    let Some(white) = font("pokedex-white") else {
+        return;
+    };
+    // The gen3 background is 438 px wide, scaled by 1.2.
+    let gen3 = caption_width(526);
+    assert_eq!(gen3, 476);
+    assert_eq!(
+        white
+            .caption_lines(CaptionStyle::Challenged, "Trainer Ethan", gen3)
+            .unwrap(),
+        ["You  are  challenged  by", "TRAINER  ETHAN!"]
+    );
+    // Gen4 and gen5 backgrounds are 438 px wide.
+    let gen4 = caption_width(438);
+    assert_eq!(gen4, 388);
+    assert_eq!(
+        white
+            .caption_lines(CaptionStyle::Challenged, "Trainer Ethan", gen4)
+            .unwrap(),
+        ["You  are  challenged  by", "TRAINER  ETHAN!"]
+    );
+}
+
+#[test]
+fn long_names_stay_in_the_box() {
+    let Some(black) = font("pokedex-black") else {
+        return;
+    };
+    for width in [caption_width(438), caption_width(526)] {
+        for name in [
+            "Young Couple Jacqueline and Jacqueline",
+            "Schoolgirls Jacqueline and Jacqueline",
+            "Interviewer Jacqueline and Jacqueline",
+        ] {
+            for style in [CaptionStyle::Challenged, CaptionStyle::Battle] {
+                let lines = black.caption_lines(style, name, width).unwrap();
+                assert!(lines.len() <= 2, "{lines:?}");
+                for line in &lines {
+                    assert!(black.width(line).unwrap() <= width, "{line:?}");
+                }
+            }
+        }
+    }
 }
 
 #[test]
@@ -171,8 +262,12 @@ fn every_caption_fits() {
             battle.challenger_name = format!("{class} {name}");
         }
         for font in &fonts {
-            font.wrap(&caption(&battle.challenger_name))
-                .unwrap_or_else(|e| panic!("{e:#}"));
+            for width in [caption_width(438), caption_width(526)] {
+                for style in [CaptionStyle::Challenged, CaptionStyle::Battle] {
+                    font.caption_lines(style, &battle.challenger_name, width)
+                        .unwrap_or_else(|e| panic!("{e:#}"));
+                }
+            }
         }
         render(&assets, &battle).unwrap();
     }
