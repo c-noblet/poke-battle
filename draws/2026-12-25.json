@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-25",
+  "stadium": "stadiums/bg-gen3-ocean.png",
+  "player": {
+    "trainer": "trainers-back/DP_Dawn_Back.png",
+    "pokemon": {
+      "name": "Clefairy",
+      "sprite": "pkmns-back/4g/Spr_b_DP_035.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_HGSS_Ethan_Trainer.png",
+    "pokemon": {
+      "name": "Totodile",
+      "sprite": "pkmns-front/4g/Spr_DP_158.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Trainer Ethan"
+}
