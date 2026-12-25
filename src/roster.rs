@@ -46,7 +46,7 @@ pub fn pokedex() -> Result<Vec<Species>> {
 /// Species a roster allows; `None` means any.
 pub fn allowed<'a>(dex: &'a [Species], spec: Option<&RosterSpec>) -> Result<Vec<&'a Species>> {
     let found: Vec<&Species> = match spec {
-        None => dex.iter().collect(),
+        None | Some(RosterSpec::Any(_)) => dex.iter().collect(),
         Some(RosterSpec::Type(kind)) => dex.iter().filter(|s| s.types.contains(kind)).collect(),
         Some(RosterSpec::Team(names)) => names
             .iter()

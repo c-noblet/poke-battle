@@ -10,32 +10,66 @@ use crate::draw::Draw;
 use crate::inventory::dirs;
 
 const SPRITE_SCALE: f32 = 1.3;
-const SCENE_SCALE: f32 = 1.1;
+const THUMBNAIL_SCALE: f32 = 0.5;
 const CAPTION_X: i64 = 25;
-const CAPTION_WIDTH: i64 = 400;
+const CAPTION_WIDTH: i64 = 390;
 const CAPTION_LINES: usize = 2;
-const PLAYER_Y: i64 = 189;
+/// The challenger stands this far right of their Pokemon.
+const CHALLENGER_OFFSET: i64 = 80;
 
-/// Positions that differ between the generation 3 backgrounds and the others.
+/// Positions that depend on the generation of the background.
 struct Layout {
     font: &'static str,
-    front_y: i64,
+    stadium_scale: f32,
     caption_y: i64,
-    back_x: i64,
+    /// Top left of the challenger's Pokemon.
+    opponent: (i64, i64),
+    /// Top left of the player.
+    player: (i64, i64),
+    /// The player's Pokemon stands this far right of the player.
+    player_offset: i64,
 }
 
 const GEN3: Layout = Layout {
     font: "pokedex-white",
-    front_y: 74,
-    caption_y: 334,
-    back_x: 10,
+    stadium_scale: 1.2,
+    caption_y: 365,
+    opponent: (300, 108),
+    player: (25, 248),
+    player_offset: 90,
 };
-const OTHER: Layout = Layout {
+const GEN4: Layout = Layout {
     font: "pokedex-black",
-    front_y: 60,
-    caption_y: 331,
-    back_x: 3,
+    stadium_scale: 1.0,
+    caption_y: 298,
+    opponent: (240, 60),
+    player: (-10, 189),
+    player_offset: 80,
 };
+const GEN5: Layout = Layout {
+    opponent: (240, 55),
+    player: (10, 189),
+    player_offset: 100,
+    ..GEN4
+};
+
+/// The background's filename tells its generation; unmarked ones are generation 5.
+fn layout_of(stadium: &str) -> Layout {
+    if stadium.contains("gen3") {
+        GEN3
+    } else if stadium.contains("gen4") {
+        GEN4
+    } else {
+        GEN5
+    }
+}
+
+/// The sentence written on the image.
+pub fn caption(challenger_name: &str) -> String {
+    let name = challenger_name.to_uppercase();
+    // Double spaces: the bitmap font's space is very narrow.
+    format!("You are challenged by {name}!").replace(' ', "  ")
+}
 
 #[derive(Clone, Copy)]
 struct Glyph {
@@ -99,9 +133,13 @@ impl Font {
         })
     }
 
-    /// The glyph for `c`; the font has no accented letters, so `é` draws as `e`.
+    /// The glyph for `c`; the font has no accented letters.
     fn glyph(&self, c: char) -> Result<Glyph> {
-        let c = if c == 'é' { 'e' } else { c };
+        let c = match c {
+            'é' => 'e',
+            'É' => 'E',
+            other => other,
+        };
         self.glyphs
             .get(&c)
             .copied()
@@ -175,24 +213,29 @@ fn scale(image: &RgbaImage, factor: f32) -> RgbaImage {
 
 /// Renders one draw from the sprites under `assets`.
 pub fn render(assets: &Path, draw: &Draw) -> Result<RgbaImage> {
-    let layout = if draw.stadium.contains("gen3") {
-        GEN3
-    } else {
-        OTHER
-    };
-    let mut scene = open(&assets.join(&draw.stadium))?;
+    let layout = layout_of(&draw.stadium);
+    let mut image = scale(&open(&assets.join(&draw.stadium))?, layout.stadium_scale);
+    let (opponent_x, opponent_y) = layout.opponent;
+    let (player_x, player_y) = layout.player;
     let sprites = [
-        (&draw.challenger.trainer, 310, layout.front_y),
-        (&draw.challenger.pokemon.sprite, 245, layout.front_y),
-        (&draw.player.pokemon.sprite, layout.back_x + 80, PLAYER_Y),
-        (&draw.player.trainer, layout.back_x, PLAYER_Y),
+        (
+            &draw.challenger.trainer,
+            opponent_x + CHALLENGER_OFFSET,
+            opponent_y,
+        ),
+        (&draw.challenger.pokemon.sprite, opponent_x, opponent_y),
+        (
+            &draw.player.pokemon.sprite,
+            player_x + layout.player_offset,
+            player_y,
+        ),
+        (&draw.player.trainer, player_x, player_y),
     ];
     for (file, x, y) in sprites {
         let sprite = scale(&open(&assets.join(file))?, SPRITE_SCALE);
-        imageops::overlay(&mut scene, &sprite, x, y);
+        imageops::overlay(&mut image, &sprite, x, y);
     }
 
-    let mut image = scale(&scene, SCENE_SCALE);
     for pixel in image.pixels_mut() {
         // Some backgrounds are translucent; publish opaque images.
         let Rgba([r, g, b, _]) = *pixel;
@@ -200,7 +243,7 @@ pub fn render(assets: &Path, draw: &Draw) -> Result<RgbaImage> {
     }
     let font = Font::load(&assets.join(dirs::FONT), layout.font)?;
     let mut y = layout.caption_y;
-    for line in font.wrap(&draw.caption)? {
+    for line in font.wrap(&caption(&draw.challenger_name))? {
         font.print(&mut image, CAPTION_X, y, &line)?;
         y += font.line_height;
     }
@@ -208,6 +251,6 @@ pub fn render(assets: &Path, draw: &Draw) -> Result<RgbaImage> {
 }
 
 /// Half size preview for the gallery grid.
-pub fn thumbnail(image: &RgbaImage) -> RgbaImage {
-    scale(image, 0.5)
+pub(crate) fn thumbnail(image: &RgbaImage) -> RgbaImage {
+    scale(image, THUMBNAIL_SCALE)
 }

@@ -5,6 +5,7 @@ use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
 const CHARACTERS: &str = include_str!("../data/characters.toml");
+const FIRST_NAMES: &str = include_str!("../data/first_names.toml");
 const GENERIC_CLASSES: &str = include_str!("../data/generic_classes.txt");
 
 /// What limits the Pokemon a character may own.
@@ -15,6 +16,8 @@ pub enum RosterSpec {
     Type(String),
     /// The species of the in-game team.
     Team(Vec<String>),
+    /// No fixed team in the games.
+    Any(bool),
 }
 
 /// An entry of `data/characters.toml`.
@@ -57,10 +60,17 @@ pub enum Trainer {
     },
 }
 
-/// The classification tables.
+#[derive(Deserialize)]
+pub(crate) struct FirstNames {
+    pub(crate) female: Vec<String>,
+    pub(crate) male: Vec<String>,
+}
+
+/// The classification tables and name lists.
 pub struct Classifier {
     characters: BTreeMap<String, Character>,
     classes: Vec<&'static str>,
+    pub(crate) names: FirstNames,
 }
 
 impl Classifier {
@@ -69,12 +79,8 @@ impl Classifier {
         Ok(Self {
             characters: toml::from_str(CHARACTERS).context("data/characters.toml")?,
             classes: GENERIC_CLASSES.lines().collect(),
+            names: toml::from_str(FIRST_NAMES).context("data/first_names.toml")?,
         })
-    }
-
-    /// All characters, for data checks.
-    pub fn characters(&self) -> &BTreeMap<String, Character> {
-        &self.characters
     }
 
     /// Classifies a front sprite such as `Spr_DP_Roark_Gym Leader.png`.
@@ -165,9 +171,24 @@ fn title_of(words: &[&str]) -> String {
         .filter(|w| !matches!(*w, "Pt" | "2" | "RS"))
         .collect();
     match words.join(" ").as_str() {
-        "Trainer" => "Pokémon Trainer".to_owned(),
         "Gymm Leader" | "GymLeader" => "Gym Leader".to_owned(),
         "Teamm Aqua" => "Team Aqua".to_owned(),
         other => other.to_owned(),
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+    use crate::roster::{allowed, pokedex};
+
+    #[test]
+    fn every_roster_is_usable() {
+        let dex = pokedex().unwrap();
+        assert_eq!(dex.len(), 493);
+        for character in Classifier::load().unwrap().characters.values() {
+            allowed(&dex, Some(&character.roster)).unwrap();
+        }
     }
 }

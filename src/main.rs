@@ -32,7 +32,7 @@ fn main() -> Result<()> {
                 &mut rand::rng(),
             )?;
             store::write_once(draws, &battle)?;
-            println!("{date}: {}", battle.caption);
+            println!("{date}: {}", battle.challenger_name);
         }
         ["build", out @ ..] if out.len() <= 1 => {
             let out = Path::new(out.first().copied().unwrap_or("site"));

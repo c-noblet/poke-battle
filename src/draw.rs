@@ -9,15 +9,7 @@ use crate::roster::{Species, allowed};
 use crate::trainer::{Classifier, Gender, RosterSpec, Trainer};
 
 /// One chance in this many for a Pokemon to be shiny.
-pub const SHINY_ODDS: u32 = 8192;
-
-const FIRST_NAMES: &str = include_str!("../data/first_names.toml");
-
-#[derive(Deserialize)]
-struct FirstNames {
-    female: Vec<String>,
-    male: Vec<String>,
-}
+const SHINY_ODDS: u32 = 8192;
 
 /// A trainer's Pokemon as drawn.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,8 +44,6 @@ pub struct Draw {
     pub challenger: Side,
     /// Challenger class and name.
     pub challenger_name: String,
-    /// Sentence written on the image.
-    pub caption: String,
 }
 
 /// Draws the battle for `date`. All randomness comes from `rng`.
@@ -68,7 +58,7 @@ pub fn draw(
     let front = pick(&inventory.trainers_front, rng)?;
     let back = pick(&inventory.trainers_back, rng)?;
 
-    let (title, name, front_spec) = identify(classifier.challenger(front)?, rng)?;
+    let (title, name, front_spec) = identify(classifier.challenger(front)?, classifier, rng)?;
     let back_spec = classifier.player(back)?;
     let challenger_name = format!("{title} {name}");
 
@@ -93,8 +83,6 @@ pub fn draw(
                 rng,
             )?,
         },
-        // Double spaces: the bitmap font's space is very narrow.
-        caption: format!("You  are  challenged  by  {title}  {name}!"),
         challenger_name,
     })
 }
@@ -103,7 +91,11 @@ fn pick<'a, T>(items: &'a [T], rng: &mut impl Rng) -> Result<&'a T> {
     items.choose(rng).context("nothing to pick from")
 }
 
-fn identify(trainer: Trainer, rng: &mut impl Rng) -> Result<(String, String, Option<RosterSpec>)> {
+fn identify(
+    trainer: Trainer,
+    classifier: &Classifier,
+    rng: &mut impl Rng,
+) -> Result<(String, String, Option<RosterSpec>)> {
     match trainer {
         Trainer::Character {
             title,
@@ -111,7 +103,7 @@ fn identify(trainer: Trainer, rng: &mut impl Rng) -> Result<(String, String, Opt
             roster,
         } => Ok((title, name, Some(roster))),
         Trainer::Generic { class, people } => {
-            let names: FirstNames = toml::from_str(FIRST_NAMES).context("data/first_names.toml")?;
+            let names = &classifier.names;
             let mut chosen: Vec<&str> = Vec::new();
             for gender in people {
                 let gender = gender.unwrap_or_else(|| {
@@ -131,7 +123,7 @@ fn identify(trainer: Trainer, rng: &mut impl Rng) -> Result<(String, String, Opt
                     .collect();
                 chosen.push(pick(&free, rng)?);
             }
-            Ok((class, chosen.join("  and  "), None))
+            Ok((class, chosen.join(" and "), None))
         }
     }
 }

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use chrono::{NaiveDate, TimeZone, Utc};
 use poke_battle::draw::{Draw, draw};
 use poke_battle::inventory::Inventory;
-use poke_battle::render::{Font, render};
+use poke_battle::render::{Font, caption, render};
 use poke_battle::roster::{allowed, pokedex};
 use poke_battle::store;
 use poke_battle::trainer::{Classifier, Gender, RosterSpec, Trainer};
@@ -60,7 +60,7 @@ fn drawn(front: &str, back: &str, seed: u64) -> Draw {
 }
 
 #[test]
-fn gym_leader_keeps_name_and_type() {
+fn leader_keeps_name_and_type() {
     let dex = pokedex().unwrap();
     let rock: Vec<String> = allowed(&dex, Some(&RosterSpec::Type("rock".into())))
         .unwrap()
@@ -69,16 +69,13 @@ fn gym_leader_keeps_name_and_type() {
         .collect();
     for seed in 0..50 {
         let battle = drawn("Spr_DP_Roark_Gym Leader.png", "Pt_Dawn_Back.png", seed);
-        assert_eq!(
-            battle.caption,
-            "You  are  challenged  by  Gym Leader  Roark!"
-        );
+        assert_eq!(battle.challenger_name, "Gym Leader Roark");
         assert!(rock.contains(&battle.challenger.pokemon.name));
     }
 }
 
 #[test]
-fn character_player_uses_their_team() {
+fn player_uses_their_team() {
     for seed in 0..50 {
         let battle = drawn("Spr_DP_Lass_F.png", "DP_Buck_Back.png", seed);
         assert_eq!(battle.player.pokemon.name, "Claydol");
@@ -134,12 +131,11 @@ fn messy_filenames_are_understood() {
 }
 
 #[test]
-fn every_roster_is_usable() {
-    let dex = pokedex().unwrap();
-    assert_eq!(dex.len(), 493);
-    for character in Classifier::load().unwrap().characters().values() {
-        allowed(&dex, Some(&character.roster)).unwrap();
-    }
+fn caption_is_uppercase_and_spaced() {
+    assert_eq!(
+        caption("Gym Leader Roark"),
+        "You  are  challenged  by  GYM  LEADER  ROARK!"
+    );
 }
 
 #[test]
@@ -158,7 +154,7 @@ fn every_trainer_file_is_classified() {
 }
 
 #[test]
-fn every_challenger_caption_fits_and_renders() {
+fn every_caption_fits() {
     let Some(assets) = assets() else { return };
     let real = Inventory::scan(&assets).unwrap();
     let (dex, classifier) = (pokedex().unwrap(), Classifier::load().unwrap());
@@ -171,11 +167,11 @@ fn every_challenger_caption_fits_and_renders() {
         let mut battle = draw(date(), &only, &dex, &classifier, &mut rng).unwrap();
         // Worst case: the widest names the generic lists can produce.
         if let Trainer::Generic { class, people } = classifier.challenger(front).unwrap() {
-            let name = vec!["Christopher"; people.len()].join("  and  ");
-            battle.caption = format!("You  are  challenged  by  {class}  {name}!");
+            let name = vec!["Christopher"; people.len()].join(" and ");
+            battle.challenger_name = format!("{class} {name}");
         }
         for font in &fonts {
-            font.wrap(&battle.caption)
+            font.wrap(&caption(&battle.challenger_name))
                 .unwrap_or_else(|e| panic!("{e:#}"));
         }
         render(&assets, &battle).unwrap();
