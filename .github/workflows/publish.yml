@@ -1,0 +1,99 @@
+name: publish
+
+on:
+  schedule:
+    # Just after midnight in Paris, summer (UTC+2) and winter (UTC+1).
+    - cron: "5 22 * * *"
+    - cron: "5 23 * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require the assets token
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: |
+          if [ -z "$ASSETS_TOKEN" ]; then
+            echo "::error::Secret ASSETS_TOKEN is missing. See the README to create it."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Latest master, so a queued run sees the draw committed before it.
+          ref: master
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: c-noblet/poke-battle-assets
+          token: ${{ secrets.ASSETS_TOKEN }}
+          path: assets
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo test --locked
+      - run: cargo run --release --locked -- draw
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: draws
+          path: draws/
+      - run: cargo run --release --locked -- build site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  commit:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: draws
+          path: ${{ runner.temp }}/draws
+      - name: Commit the draw
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only new, well named draws: an existing one is never overwritten.
+          mkdir -p draws
+          for file in "$RUNNER_TEMP"/draws/????-??-??.json; do
+            target="draws/$(basename "$file")"
+            if [ ! -e "$target" ]; then cp "$file" "$target"; fi
+          done
+          git add draws
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: record the battle of the day"
+          gh auth setup-git
+          git push origin HEAD:master
+
+  deploy:
+    needs: [build, commit]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
