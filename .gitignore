@@ -2,5 +2,6 @@
 /site
 /assets
 /options.json
+.env*
 /.scratch
 .DS_Store
