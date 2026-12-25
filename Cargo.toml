@@ -1,0 +1,60 @@
+[package]
+name = "poke-battle"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde", "std"] }
+chrono-tz = "0.10.4"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rand = "0.10.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1.2.3"
+
+[lints]
+workspace = true
+
+[workspace]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+panic = "warn"
+todo = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+wildcard_enum_match_arm = "warn"
+match_wildcard_for_single_variants = "warn"
+cognitive_complexity = "warn"
+too_many_lines = "warn"
+too_many_arguments = "warn"
+shadow_unrelated = "warn"
+# Numeric-heavy or determinism-critical crates: keep these. Crates that compute in floats may relax them with a justified comment.
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+cast_possible_wrap = "warn"
+# arithmetic_side_effects is off: pixel coordinates of small images cannot overflow.
+iter_over_hash_type = "warn"
+
+# Smaller `target/`: line tables only, no incremental cache.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+incremental = false
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[profile.dev.package."*"]
+opt-level = 3

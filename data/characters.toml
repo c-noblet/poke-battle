@@ -1,0 +1,223 @@
+# Characters keep the name read from their sprite filename.
+# `type`: roster is every Pokemon of that type. `team`: roster is the in-game team.
+# `title` overrides the class written in the filename.
+
+[Roxanne]
+type = "rock"
+[Brawly]
+type = "fighting"
+[Wattson]
+type = "electric"
+[Flannery]
+type = "fire"
+[Norman]
+type = "normal"
+[Winona]
+type = "flying"
+[Tate]
+type = "psychic"
+[Liza]
+type = "psychic"
+["Tate and Liza"]
+type = "psychic"
+[Juan]
+type = "water"
+[Wallace]
+type = "water"
+[Steven]
+type = "steel"
+[Sidney]
+type = "dark"
+title = "Elite Four"
+[Phoebe]
+type = "ghost"
+[Glacia]
+type = "ice"
+[Drake]
+type = "dragon"
+
+[Roark]
+type = "rock"
+[Gardenia]
+type = "grass"
+[Maylene]
+type = "fighting"
+["Crasher Wake"]
+type = "water"
+[Fantina]
+type = "ghost"
+[Byron]
+type = "steel"
+[Candice]
+type = "ice"
+[Volkner]
+type = "electric"
+[Aaron]
+type = "bug"
+[Bertha]
+type = "ground"
+[Flint]
+type = "fire"
+title = "Elite Four"
+[Lucian]
+type = "psychic"
+title = "Elite Four"
+
+[Falkner]
+type = "flying"
+[Bugsy]
+type = "bug"
+[Whitney]
+type = "normal"
+[Morty]
+type = "ghost"
+[Chuck]
+type = "fighting"
+[Jasmine]
+type = "steel"
+[Pryce]
+type = "ice"
+[Clair]
+type = "dragon"
+[Brock]
+type = "rock"
+[Misty]
+type = "water"
+["Lt Surge"]
+type = "electric"
+[Erika]
+type = "grass"
+[Janine]
+type = "poison"
+[Sabrina]
+type = "psychic"
+[Blaine]
+type = "fire"
+[Will]
+type = "psychic"
+[Koga]
+type = "poison"
+[Bruno]
+type = "fighting"
+[Karen]
+type = "dark"
+[Lance]
+type = "dragon"
+
+# Champions without a type, mixed gym leader
+[Cynthia]
+team = ["spiritomb", "roserade", "gastrodon", "lucario", "milotic", "garchomp", "togekiss"]
+[Blue]
+team = ["pidgeot", "alakazam", "rhydon", "gyarados", "exeggutor", "arcanine", "machamp"]
+
+# Protagonists and rivals
+[Red]
+team = ["pikachu", "lapras", "snorlax", "venusaur", "charizard", "blastoise", "espeon"]
+[Leaf]
+team = ["bulbasaur", "ivysaur", "venusaur", "clefairy", "jigglypuff", "wigglytuff", "eevee"]
+[Ethan]
+team = ["cyndaquil", "quilava", "typhlosion", "marill", "azumarill", "ampharos", "togepi"]
+[Lyra]
+team = ["marill", "azumarill", "chikorita", "meganium", "totodile", "cyndaquil"]
+[Silver]
+team = ["sneasel", "weavile", "golbat", "crobat", "magneton", "gengar", "alakazam", "feraligatr", "meganium", "typhlosion"]
+[Brendan]
+team = ["treecko", "torchic", "mudkip", "swampert", "slugma", "wingull", "lombre"]
+[May]
+team = ["treecko", "torchic", "mudkip", "blaziken", "slugma", "wingull", "lombre"]
+[Wally]
+team = ["ralts", "altaria", "delcatty", "roselia", "magneton", "gardevoir", "gallade"]
+[Lucas]
+team = ["turtwig", "chimchar", "piplup", "torterra", "infernape", "empoleon", "staraptor"]
+[Dawn]
+team = ["piplup", "turtwig", "chimchar", "empoleon", "pachirisu", "buneary", "togekiss"]
+[Barry]
+team = ["staraptor", "heracross", "roserade", "floatzel", "rapidash", "snorlax", "empoleon", "torterra", "infernape"]
+
+# Named partners
+[Cheryl]
+team = ["chansey", "blissey"]
+[Mira]
+team = ["kadabra", "alakazam"]
+[Riley]
+team = ["lucario", "riolu"]
+[Marley]
+team = ["arcanine"]
+[Buck]
+team = ["claydol"]
+
+# Tutorial trainers
+["Old man"]
+team = ["weedle", "rattata"]
+["Poké Dude"]
+team = ["rattata", "pidgey", "poliwag", "butterfree"]
+
+# Villains
+[Cyrus]
+team = ["honchkrow", "crobat", "gyarados", "weavile", "murkrow", "sneasel", "golbat"]
+[Mars]
+team = ["zubat", "golbat", "bronzor", "bronzong", "purugly"]
+[Jupiter]
+team = ["zubat", "golbat", "skuntank", "stunky"]
+[Saturn]
+team = ["kadabra", "bronzor", "bronzong", "toxicroak", "croagunk"]
+[Giovanni]
+team = ["persian", "dugtrio", "nidoqueen", "nidoking", "rhydon", "rhyperior", "kangaskhan"]
+[Archer]
+team = ["houndour", "houndoom", "koffing", "weezing"]
+[Ariana]
+team = ["arbok", "vileplume", "murkrow"]
+[Petrel]
+team = ["koffing", "weezing", "zubat", "raticate"]
+[Proton]
+team = ["zubat", "golbat", "weezing"]
+[Archie]
+team = ["mightyena", "crobat", "sharpedo"]
+[Matt]
+team = ["mightyena", "golbat", "sharpedo"]
+[Shelly]
+team = ["carvanha", "sharpedo", "mightyena"]
+[Maxie]
+team = ["mightyena", "crobat", "camerupt"]
+[Tabitha]
+team = ["numel", "camerupt", "poochyena", "mightyena", "zubat", "golbat"]
+
+# Professors and other named people
+[Rowan]
+team = ["turtwig", "chimchar", "piplup", "starly", "bidoof"]
+[Birch]
+team = ["treecko", "torchic", "mudkip", "poochyena", "zigzagoon"]
+[Looker]
+team = ["croagunk"]
+[Eusine]
+team = ["drowzee", "haunter", "electrode", "hypno", "gengar"]
+[Li]
+team = ["bellsprout", "hoothoot"]
+[Caitlin]
+team = ["gallade", "lopunny", "snorlax", "gardevoir"]
+[Darach]
+team = ["staraptor", "empoleon", "houndoom", "alakazam"]
+
+# Frontier brains
+[Palmer]
+team = ["rhyperior", "dragonite", "milotic", "heatran", "regigigas", "cresselia"]
+[Dahlia]
+team = ["ludicolo", "medicham", "dusknoir", "togekiss", "blaziken"]
+[Thorton]
+team = ["bronzong", "rotom", "magnezone", "porygon-z"]
+[Argenta]
+team = ["gastrodon", "houndoom", "claydol", "espeon", "umbreon"]
+[Anabel]
+team = ["alakazam", "entei", "snorlax", "latios", "latias", "raikou"]
+[Brandon]
+team = ["regirock", "regice", "registeel", "articuno", "zapdos", "moltres"]
+[Greta]
+team = ["heracross", "umbreon", "shedinja", "breloom", "gengar"]
+[Lucy]
+team = ["seviper", "milotic", "shuckle", "steelix", "gyarados"]
+[Noland]
+team = ["pinsir", "golem", "starmie", "pidgeot"]
+[Spenser]
+team = ["crobat", "slaking", "lapras", "arcanine"]
+[Tucker]
+team = ["swampert", "salamence", "charizard", "latias", "metagross"]

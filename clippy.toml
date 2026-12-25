@@ -1,0 +1,5 @@
+# Workspace-level clippy thresholds. Cargo.lints.toml turns the lints on.
+too-many-arguments-threshold = 7
+type-complexity-threshold = 250
+allow-unwrap-in-tests = true
+allow-panic-in-tests = true

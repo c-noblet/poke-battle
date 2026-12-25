@@ -1,0 +1,25 @@
+# Dependency policy: cargo deny check licenses advisories bans sources
+[graph]
+all-features = true
+
+[licenses]
+# Permissive licenses only. Add one with a comment naming the crate that needs it.
+allow = ["MIT", "Apache-2.0", "Zlib", "Unlicense", "Unicode-3.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT-0"]
+# Own crates are unpublished: set `publish = false` in each Cargo.toml (or give it a `license`).
+private = { ignore = true }
+
+[advisories]
+version = 2
+yanked = "deny"
+# chrono and chrono-tz (Europe/Paris day) are unmaintained with no safe upgrade; jiff is the successor.
+ignore = ["RUSTSEC-2026-0543", "RUSTSEC-2026-0555"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+# Only crates.io: no git or alternative registry dependency slips in unreviewed.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
