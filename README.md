@@ -26,7 +26,7 @@ git config core.hooksPath .githooks
 
 ## Release
 
-The site is produced by the binary of the latest GitHub Release, so a change to the code or to `data/` goes live only once released. The AI agent handles releases (see [AGENTS.md](AGENTS.md)): after pushing such a change to `main`, it runs the script below and checks the `publish` run. Nobody releases by hand.
+The site is produced by the binary of the latest GitHub Release, so a change to the code or to `data/` goes live only once released. The AI agent handles releases (see [AGENTS.md](AGENTS.md)): after pushing such a change to `main`, it runs the script below and checks the `publish` run. Nobody releases by hand. Each release carries `THIRD-PARTY-NOTICES.txt` (from `scripts/notices.sh`) and the Rust standard library notices.
 
 ```sh
 scripts/release.sh               # checks, builds a static binary, releases it, runs publish
