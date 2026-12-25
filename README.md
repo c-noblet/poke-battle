@@ -26,7 +26,7 @@ git config core.hooksPath .githooks
 
 ## Release
 
-The site is produced by the binary of the latest GitHub Release, so a change to `src/` or `data/` goes live only once released. From a clean, pushed commit (normally `main`):
+The site is produced by the binary of the latest GitHub Release, so a change to the code or to `data/` goes live only once released. The AI agent handles releases (see [AGENTS.md](AGENTS.md)): after pushing such a change to `main`, it runs the script below and checks the `publish` run. Nobody releases by hand.
 
 ```sh
 scripts/release.sh               # checks, builds a static binary, releases it, runs publish
