@@ -48,3 +48,4 @@ A new project is Rust or TypeScript. Pick Rust for native binaries, daemons, sim
 - Where order affects a result, use `Vec`, indexed arrays or `BTreeMap`/`BTreeSet`, never `HashMap`/`HashSet` iteration. Determinism-critical crates add the stricter lints from the preset (no floats, no clock types, checked arithmetic) in a crate-local `clippy.toml`.
 - Dependencies are policed by `cargo deny` (licenses, advisories, bans, sources).
 - Quality gate: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, `cargo test --workspace`.
+- CI compiles nothing: the gate runs locally (`scripts/check.sh`, `pre-push` hook) and `scripts/release.sh` publishes the binary.

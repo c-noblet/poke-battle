@@ -6,8 +6,6 @@ on:
     - cron: "5 22 * * *"
     - cron: "5 23 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions: {}
 
@@ -19,10 +17,23 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      skip: ${{ steps.live.outputs.skip }}
     steps:
+      # The second cron only retries a failed first one. Manual runs always publish.
+      - name: Is today's battle already live?
+        id: live
+        if: github.event_name == 'schedule'
+        run: |
+          today=$(TZ=Europe/Paris date +%F)
+          if curl -fsSI --max-time 20 -o /dev/null "https://c-noblet.github.io/poke-battle/img/$today.png"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Require the assets token
+        if: steps.live.outputs.skip != 'true'
         env:
           ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
         run: |
@@ -30,32 +41,50 @@ jobs:
             echo "::error::Secret ASSETS_TOKEN is missing. See the README to create it."
             exit 1
           fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.live.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Latest main, so a queued run sees the draw committed before it.
           ref: main
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.live.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: c-noblet/poke-battle-assets
           token: ${{ secrets.ASSETS_TOKEN }}
           path: assets
           persist-credentials: false
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: cargo test --locked
-      - run: cargo run --release --locked -- draw
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Download the latest released binary
+        if: steps.live.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: poke-battle-x86_64-unknown-linux-musl
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release" \
+            --pattern "$ASSET" --pattern "$ASSET.sha256"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check --strict "$ASSET.sha256"
+          chmod +x "$ASSET"
+          mv "$ASSET" poke-battle
+      - if: steps.live.outputs.skip != 'true'
+        run: '"$RUNNER_TEMP/release/poke-battle" draw'
+      - if: steps.live.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: draws
           path: draws/
-      - run: cargo run --release --locked -- build site
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - if: steps.live.outputs.skip != 'true'
+        run: '"$RUNNER_TEMP/release/poke-battle" build site'
+      - if: steps.live.outputs.skip != 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
   commit:
     needs: build
+    if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
@@ -87,7 +116,9 @@ jobs:
 
   deploy:
     needs: [build, commit]
+    if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

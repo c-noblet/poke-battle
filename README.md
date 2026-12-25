@@ -16,6 +16,23 @@ cargo run --release -- build   # renders every draw into site/
 cargo test                     # tests that need sprites skip without assets/
 ```
 
+## Checks
+
+GitHub Actions compiles and tests nothing. A versioned `pre-push` hook runs `scripts/check.sh` (fmt, clippy, tests, cargo-deny) on the working tree. Enable it once per clone; it needs `assets/` and [cargo-deny](https://github.com/EmbarkStudios/cargo-deny):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+## Release
+
+The site is produced by the binary of the latest GitHub Release, so a change to `src/` or `data/` goes live only once released. From a clean, pushed commit (normally `main`):
+
+```sh
+scripts/release.sh               # checks, builds a static binary, releases it, runs publish
+scripts/release.sh --no-publish  # same without running publish
+```
+
 Open `site/index.html`. `draw` accepts a date (`draw 2026-01-31`) and never rewrites an existing draw.
 
 ## Embed today's battle
@@ -30,7 +47,7 @@ GitHub proxies and caches README images, so the picture can lag behind a deploy.
 
 ## Publishing
 
-The `publish` workflow draws, commits the draw to `main`, builds and deploys to GitHub Pages (source: "GitHub Actions"). It reads the private sprites with the `ASSETS_TOKEN` secret.
+The `publish` workflow runs daily: it downloads the released binary, checks its sha256, draws, commits the draw to `main`, builds and deploys to GitHub Pages (source: "GitHub Actions"). It reads the private sprites with the `ASSETS_TOKEN` secret.
 
 To create the token:
 
