@@ -43,6 +43,9 @@ Open `site/index.html`. `draw` accepts a date (`draw 2026-01-31`) and never rewr
 [![Battle of the day](https://c-noblet.github.io/poke-battle/today.png)](https://c-noblet.github.io/poke-battle/)
 ```
 
+[![Battle of the day](https://c-noblet.github.io/poke-battle/today.png)](https://c-noblet.github.io/poke-battle/)
+
+
 GitHub proxies and caches README images, so the picture can lag behind a deploy.
 
 ## Publishing
