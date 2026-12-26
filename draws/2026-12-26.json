@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-26",
+  "stadium": "stadiums/bg-river.png",
+  "player": {
+    "trainer": "trainers-back/Pt_Lucas_Back.png",
+    "pokemon": {
+      "name": "Piplup",
+      "sprite": "pkmns-back/4g/Spr_b_DP_393.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_HGSS_Gentleman_M.png",
+    "pokemon": {
+      "name": "Voltorb",
+      "sprite": "pkmns-front/4g/Spr_DP_100.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Gentleman Stephen",
+  "caption_style": "battle"
+}
