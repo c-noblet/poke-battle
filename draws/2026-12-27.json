@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "stadium": "stadiums/bg-mountain.png",
+  "player": {
+    "trainer": "trainers-back/Pt_Barry_Back.png",
+    "pokemon": {
+      "name": "Empoleon",
+      "sprite": "pkmns-back/4g/Spr_b_DP_395.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_DP_Rich Boy_M.png",
+    "pokemon": {
+      "name": "Masquerain",
+      "sprite": "pkmns-front/4g/Spr_DP_284.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Rich Boy Gregory",
+  "caption_style": "battle"
+}
