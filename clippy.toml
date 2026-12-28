@@ -1,5 +1,8 @@
 # Workspace-level clippy thresholds. Cargo.toml turns the lints on.
 too-many-arguments-threshold = 7
 type-complexity-threshold = 250
+too-many-lines-threshold = 60
+# Depth 4 inside a free fn; the fn body itself counts, so does an impl or inline mod.
+excessive-nesting-threshold = 5
 allow-unwrap-in-tests = true
 allow-panic-in-tests = true

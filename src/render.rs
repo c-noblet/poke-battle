@@ -85,6 +85,7 @@ pub fn caption(style: CaptionStyle, challenger_name: &str) -> String {
 }
 
 /// Width left for the caption on an image `image_width` pixels wide.
+#[expect(clippy::arithmetic_side_effects, reason = "baseline")]
 pub fn caption_width(image_width: u32) -> i64 {
     i64::from(image_width) - 2 * CAPTION_X
 }
@@ -165,6 +166,7 @@ impl Font {
     }
 
     /// Advance width of `text` in pixels.
+    #[expect(clippy::arithmetic_side_effects, reason = "baseline")]
     pub fn width(&self, text: &str) -> Result<i64> {
         text.chars()
             .try_fold(0, |sum, c| Ok(sum + self.glyph(c)?.advance))
@@ -186,6 +188,7 @@ impl Font {
     }
 
     /// Greedy word wrap; fails if the caption would leave the image.
+    #[expect(clippy::arithmetic_side_effects, reason = "baseline")]
     pub fn wrap(&self, text: &str, width: i64) -> Result<Vec<String>> {
         let mut lines: Vec<String> = Vec::new();
         for word in text.split(' ') {
@@ -207,6 +210,7 @@ impl Font {
         Ok(lines)
     }
 
+    #[expect(clippy::arithmetic_side_effects, reason = "baseline")]
     fn print(&self, image: &mut RgbaImage, x: i64, y: i64, text: &str) -> Result<()> {
         let mut cursor = x;
         for c in text.chars() {
@@ -231,7 +235,8 @@ fn open(path: &Path) -> Result<RgbaImage> {
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    clippy::cast_precision_loss
+    clippy::cast_precision_loss,
+    reason = "baseline"
 )]
 fn scale(image: &RgbaImage, factor: f32) -> RgbaImage {
     let side = |v: u32| (v as f32 * factor).round() as u32;
@@ -244,6 +249,7 @@ fn scale(image: &RgbaImage, factor: f32) -> RgbaImage {
 }
 
 /// Renders one draw from the sprites under `assets`.
+#[expect(clippy::arithmetic_side_effects, reason = "baseline")]
 pub fn render(assets: &Path, draw: &Draw) -> Result<RgbaImage> {
     let layout = layout_of(&draw.stadium);
     let mut image = scale(&open(&assets.join(&draw.stadium))?, layout.stadium_scale);

@@ -178,7 +178,7 @@ fn title_of(words: &[&str]) -> String {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
+#[allow(clippy::unwrap_used, reason = "baseline")]
 mod tests {
     use super::*;
     use crate::roster::{allowed, pokedex};

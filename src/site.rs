@@ -10,6 +10,7 @@ use crate::render::{render, thumbnail};
 const STYLE: &str = include_str!("style.css");
 
 /// Writes the whole site for `draws` (oldest first) into `out`.
+#[expect(clippy::arithmetic_side_effects, reason = "baseline")]
 pub fn build(assets: &Path, draws: &[Draw], out: &Path) -> Result<()> {
     let today = draws.last().context("no draw to publish")?;
     for dir in ["img", "thumb", "day"] {

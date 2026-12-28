@@ -1,5 +1,5 @@
 // Tests may panic: that is how they fail.
-#![allow(missing_docs, clippy::unwrap_used, clippy::panic)]
+#![allow(missing_docs, clippy::unwrap_used, clippy::panic, reason = "baseline")]
 
 use std::path::{Path, PathBuf};
 

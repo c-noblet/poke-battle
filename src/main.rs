@@ -9,7 +9,7 @@ const USAGE: &str = "usage: poke-battle draw [YYYY-MM-DD] | build [OUT_DIR]";
 const ASSETS: &str = "assets";
 const DRAWS: &str = "draws";
 
-#[allow(clippy::print_stdout)] // Command line feedback is the point of the binary.
+#[allow(clippy::print_stdout, reason = "baseline")] // Command line feedback is the point of the binary.
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();

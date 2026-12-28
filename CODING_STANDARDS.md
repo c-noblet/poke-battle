@@ -39,7 +39,7 @@ A new project is Rust or TypeScript. Pick Rust for native binaries, daemons, sim
 ## Rust
 
 - Workspace lints live in the root `Cargo.toml` (`[workspace.lints]`), every crate opts in with `[lints] workspace = true`. Preset in `lint/rust/`.
-- Here `arithmetic_side_effects` is off (pixel coordinates of small images).
+- Functions stay within 60 lines and depth 4 (`too-many-lines-threshold = 60`, `excessive-nesting-threshold = 5` in every `clippy.toml`), and every `allow`/`expect` has a `reason`. `#[expect(..., reason = "baseline")]` marks code older than the rule: remove it when you fix the item, never add one for new code.
 - `unsafe_code = "forbid"`.
 - `match` on enums is explicit: no `_ =>` when the variants are known, so the compiler flags a forgotten one.
 - Every public item has a `///` comment saying what it does and why.
