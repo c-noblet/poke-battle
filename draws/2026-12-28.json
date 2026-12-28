@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-28",
+  "stadium": "stadiums/bg-gen4-indoors.png",
+  "player": {
+    "trainer": "trainers-back/RS2_Brendan_Back.png",
+    "pokemon": {
+      "name": "Blaziken",
+      "sprite": "pkmns-back/4g/Spr_b_DP_257_m.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_B2W2_Cyclist_F.png",
+    "pokemon": {
+      "name": "Drapion",
+      "sprite": "pkmns-front/4g/Spr_DP_452.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Cyclist Donna",
+  "caption_style": "challenged"
+}
