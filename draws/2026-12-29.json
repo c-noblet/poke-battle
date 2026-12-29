@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-29",
+  "stadium": "stadiums/bg-gen3-cave.png",
+  "player": {
+    "trainer": "trainers-back/FRLG_Leaf_Back.png",
+    "pokemon": {
+      "name": "Venusaur",
+      "sprite": "pkmns-back/4g/Spr_b_DP_003_m.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_B2W2_Beauty_F.png",
+    "pokemon": {
+      "name": "Swablu",
+      "sprite": "pkmns-front/4g/Spr_DP_333.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Beauty Frances",
+  "caption_style": "battle"
+}
