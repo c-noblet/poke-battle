@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-31",
+  "stadium": "stadiums/bg-gen4-snow.png",
+  "player": {
+    "trainer": "trainers-back/E_May_Back.png",
+    "pokemon": {
+      "name": "Sceptile",
+      "sprite": "pkmns-back/4g/Spr_b_DP_254.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_B2W2_Backers_Duo2.png",
+    "pokemon": {
+      "name": "Articuno",
+      "sprite": "pkmns-front/4g/Spr_DP_144.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Backers Carolyn and Paul",
+  "caption_style": "battle"
+}
