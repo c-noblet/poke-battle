@@ -1,0 +1,22 @@
+{
+  "date": "2027-01-01",
+  "stadium": "stadiums/bg-earthycave.png",
+  "player": {
+    "trainer": "trainers-back/FRLG_Old_man_Back.png",
+    "pokemon": {
+      "name": "Rattata",
+      "sprite": "pkmns-back/4g/Spr_b_DP_019_m.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_E_Pokémon Breeder_F.png",
+    "pokemon": {
+      "name": "Weezing",
+      "sprite": "pkmns-front/4g/Spr_DP_110.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Pokémon Breeder Kelly",
+  "caption_style": "battle"
+}
