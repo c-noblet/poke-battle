@@ -1,0 +1,22 @@
+{
+  "date": "2027-01-02",
+  "stadium": "stadiums/bg-gen3.png",
+  "player": {
+    "trainer": "trainers-back/FRLG_Poké_Dude_Back.png",
+    "pokemon": {
+      "name": "Rattata",
+      "sprite": "pkmns-back/4g/Spr_b_DP_019_m.png",
+      "shiny": false
+    }
+  },
+  "challenger": {
+    "trainer": "trainers-front/Spr_B2W2_Preschooler_F.png",
+    "pokemon": {
+      "name": "Smeargle",
+      "sprite": "pkmns-front/4g/Spr_DP_235.png",
+      "shiny": false
+    }
+  },
+  "challenger_name": "Preschooler Amy",
+  "caption_style": "battle"
+}
